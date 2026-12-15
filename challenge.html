@@ -10,6 +10,7 @@
   <link rel="icon" href="app-icon.png">
   <link rel="stylesheet" href="styles.css?v=20261002-3">
   <style>
+    #language { color: inherit; background: none; font: inherit; padding: 10px 0; border: 0; cursor: pointer; }
     [hidden] { display: none; }
     .support-content h1 { letter-spacing: -.035em; overflow-wrap: anywhere; }
   </style>
@@ -17,7 +18,7 @@
 <body>
   <header class="site-header wrapper">
     <a class="brand" href="./"><img src="app-icon.png" alt="" width="40" height="40">Pawference</a>
-    <nav aria-label="Hauptnavigation"><a href="support.html">Support</a></nav>
+    <nav aria-label="Hauptnavigation"><button type="button" id="language" hidden>English</button><a id="support" href="support.html">Support</a></nav>
   </header>
   <main class="wrapper support-content">
     <p class="eyebrow">Tageschallenge</p>
@@ -43,7 +44,30 @@
     const statusText = document.getElementById("status");
     const launch = document.getElementById("open");
 
+    let english = navigator.language.toLowerCase().startsWith("en");
+    const language = document.getElementById("language");
+    const choose = (de, en) => english ? en : de;
+    language.hidden = false;
+    language.addEventListener("click", () => { english = !english; refreshChallenge(); });
+
     function refreshChallenge() {
+      document.documentElement.lang = english ? "en" : "de";
+      language.textContent = choose("English", "Deutsch");
+      document.title = choose("Tageschallenge", "Daily challenge") + " · Pawference";
+      document.querySelector(".eyebrow").textContent = choose("Tageschallenge", "Daily challenge");
+      document.querySelector(".brand").href = english ? "index-en.html" : "./";
+      document.getElementById("support").href = english ? "support-en.html" : "support.html";
+      document.querySelector("header nav").ariaLabel = choose("Hauptnavigation", "Main navigation");
+      document.querySelector("footer nav").ariaLabel = choose("Weitere Seiten", "More links");
+      const footer = document.querySelectorAll("footer a");
+      footer[0].textContent = choose("Website-Datenschutz", "Website privacy (DE)");
+      footer[1].textContent = choose("Impressum", "Legal notice (DE)");
+      const help = document.querySelector(".support-section");
+      help.querySelector("h2").textContent = choose("Kein Pawference auf dem iPhone?", "Don’t have Pawference?");
+      help.querySelector("p").textContent = choose("Ihr könnt auch gemeinsam auf einem iPhone spielen. Öffnet die Tageschallenge in Pawference und ratet zusammen.", "You can also play together on one iPhone. Open the daily challenge in Pawference and guess together.");
+      help.querySelector("a").textContent = choose("Mehr über Pawference", "About Pawference");
+      help.querySelector("a").href = english ? "index-en.html" : "./";
+      launch.textContent = choose("In Pawference öffnen", "Open in Pawference");
       launch.hidden = true;
       launch.removeAttribute("href");
       const date = new Date(day + "T00:00:00Z");
@@ -52,8 +76,8 @@
             (species === "cat" && revision.startsWith("cats-")));
       if (params.size !== 3 || location.hash || !validRevision || !/^\d{4}-\d{2}-\d{2}$/.test(day)
           || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
-        title.textContent = "Dieser Link ist ungültig.";
-        statusText.textContent = "Bitte lass dir die Einladung zur Tageschallenge erneut schicken.";
+        title.textContent = choose("Dieser Link ist ungültig.", "This link is invalid.");
+        statusText.textContent = choose("Bitte lass dir die Einladung zur Tageschallenge erneut schicken.", "Please ask your friend to share the challenge again.");
         return;
       }
 
@@ -62,13 +86,15 @@
         String(now.getDate()).padStart(2, "0")].join("-");
       const animal = species === "dog" ? "Hunde" : "Katzen";
       if (day !== today) {
-        title.textContent = day < today ? "Diese Runde ist vorbei." : "Diese Runde beginnt später.";
-        statusText.textContent = "Wähle in Pawference „" + animal + "“ und öffne die heutige Tageschallenge.";
+        title.textContent = day < today ? choose("Diese Runde ist vorbei.", "This challenge has ended.") : choose("Diese Runde beginnt später.", "This challenge starts later.");
+        statusText.textContent = choose("Wähle in Pawference „" + animal + "“ und öffne die heutige Tageschallenge.",
+          "Select " + (species === "dog" ? "Dogs" : "Cats") + " in Pawference and open today’s challenge.");
         return;
       }
 
-      title.textContent = "Wie viele " + (species === "dog" ? "Hunderassen" : "Katzenrassen") + " erkennst du?";
-      statusText.textContent = "Fünf Bilder, fünf Fragen. Spiele heute auf deinem iPhone mit.";
+      title.textContent = choose("Wie viele " + (species === "dog" ? "Hunderassen" : "Katzenrassen") + " erkennst du?",
+        "How many " + (species === "dog" ? "dog" : "cat") + " breeds can you recognize?");
+      statusText.textContent = choose("Fünf Bilder, fünf Fragen. Spiele heute auf deinem iPhone mit.", "Five pictures, five questions. Play today on your iPhone.");
       launch.href = "pawference://challenge?" + new URLSearchParams({species, day, revision});
       launch.hidden = false;
     }
