@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#42243c">
+  <title>Tageschallenge · Pawference</title>
+  <link rel="icon" href="app-icon.png">
+  <link rel="stylesheet" href="styles.css?v=20261002-3">
+  <style>
+    [hidden] { display: none; }
+    .support-content h1 { letter-spacing: -.035em; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header class="site-header wrapper">
+    <a class="brand" href="./"><img src="app-icon.png" alt="" width="40" height="40">Pawference</a>
+    <nav aria-label="Hauptnavigation"><a href="support.html">Support</a></nav>
+  </header>
+  <main class="wrapper support-content">
+    <p class="eyebrow">Tageschallenge</p>
+    <h1 id="title">Fünf Bilder. Wie viele Rassen erkennst du?</h1>
+    <p class="intro" id="status">Öffne Pawference auf dem iPhone und wähle die Tageschallenge für Hunde oder Katzen.</p>
+    <a class="button" id="open" hidden>In Pawference öffnen</a>
+    <section class="support-section">
+      <h2>Kein Pawference auf dem iPhone?</h2>
+      <p>Ihr könnt auch gemeinsam auf einem iPhone spielen. Öffnet die Tageschallenge in Pawference und ratet zusammen.</p>
+      <a href="./">Mehr über Pawference</a>
+    </section>
+  </main>
+  <footer class="site-footer wrapper">
+    <span>Pawference · bavarianTechWorks</span>
+    <nav aria-label="Weitere Seiten"><a href="privacy.html">Website-Datenschutz</a><a href="https://makki93.github.io/impressum.html">Impressum</a></nav>
+  </footer>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const species = params.get("species");
+    const day = params.get("day");
+    const revision = params.get("revision");
+    const title = document.getElementById("title");
+    const statusText = document.getElementById("status");
+    const launch = document.getElementById("open");
+
+    function refreshChallenge() {
+      launch.hidden = true;
+      launch.removeAttribute("href");
+      const date = new Date(day + "T00:00:00Z");
+      const validRevision = /^(mvp|cats)-de-\d{4}-\d{2}-\d{2}\.\d{1,6}$/.test(revision)
+        && ((species === "dog" && revision.startsWith("mvp-")) ||
+            (species === "cat" && revision.startsWith("cats-")));
+      if (params.size !== 3 || location.hash || !validRevision || !/^\d{4}-\d{2}-\d{2}$/.test(day)
+          || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+        title.textContent = "Dieser Link ist ungültig.";
+        statusText.textContent = "Bitte lass dir die Einladung zur Tageschallenge erneut schicken.";
+        return;
+      }
+
+      const now = new Date();
+      const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")].join("-");
+      const animal = species === "dog" ? "Hunde" : "Katzen";
+      if (day !== today) {
+        title.textContent = day < today ? "Diese Runde ist vorbei." : "Diese Runde beginnt später.";
+        statusText.textContent = "Wähle in Pawference „" + animal + "“ und öffne die heutige Tageschallenge.";
+        return;
+      }
+
+      title.textContent = "Wie viele " + (species === "dog" ? "Hunderassen" : "Katzenrassen") + " erkennst du?";
+      statusText.textContent = "Fünf Bilder, fünf Fragen. Spiele heute auf deinem iPhone mit.";
+      launch.href = "pawference://challenge?" + new URLSearchParams({species, day, revision});
+      launch.hidden = false;
+    }
+
+    refreshChallenge();
+    window.addEventListener("pageshow", refreshChallenge);
+    document.addEventListener("visibilitychange", refreshChallenge);
+    launch.addEventListener("click", event => {
+      refreshChallenge();
+      if (launch.hidden) event.preventDefault();
+    });
+  </script>
+</body>
+</html>
